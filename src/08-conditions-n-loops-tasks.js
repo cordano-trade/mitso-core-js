@@ -171,8 +171,13 @@ function isInsideCircle(circle, point) {
  *   'abracadabra'  => 'c'
  *   'entente' => null
  */
-function findFirstSingleChar(/* str */) {
-  throw new Error('Not implemented');
+function findFirstSingleChar(str) {
+  const characters = Array.from(str);
+  const counts = new Map();
+  characters.forEach((character) => {
+    counts.set(character, (counts.get(character) || 0) + 1);
+  });
+  return characters.find((character) => counts.get(character) === 1) || null;
 }
 
 /**
