@@ -75,8 +75,14 @@ function getRegexForPitSpot() {
  *   'PASSW0RD'.match(validator)  => false
  *   'Pa55'.match(validator) => false
  */
-function getPasswordValidator(/* minLength */) {
-  throw new Error('Not implemented');
+function getPasswordValidator(minLength) {
+  const containsLowercase = '(?=.*[a-z])';
+  const containsUppercase = '(?=.*[A-Z])';
+  const containsDigit = '(?=.*[0-9])';
+  const noAdjacentUnderscores = '(?!.*__)';
+  const allowedCharacters = `[a-zA-Z0-9_]{${minLength},}`;
+  const pattern = `^${containsLowercase}${containsUppercase}${containsDigit}${noAdjacentUnderscores}`;
+  return new RegExp(`${pattern}${allowedCharacters}$`);
 }
 
 module.exports = {
