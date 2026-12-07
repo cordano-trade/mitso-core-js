@@ -322,8 +322,18 @@ function getDigitalRoot(num) {
  *   '{)' = false
  *   '{[(<{[]}>)]}' = true
  */
-function isBracketsBalanced(/* str */) {
-  throw new Error('Not implemented');
+function isBracketsBalanced(str) {
+  const pairs = {
+    '(': ')', '[': ']', '{': '}', '<': '>',
+  };
+  const expected = [];
+  return Array.from(str).every((bracket) => {
+    if (pairs[bracket]) {
+      expected.push(pairs[bracket]);
+      return true;
+    }
+    return bracket === expected.pop();
+  }) && expected.length === 0;
 }
 
 /**
