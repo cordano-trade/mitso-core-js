@@ -94,8 +94,16 @@ function getFastestPromise(array) {
  *    });
  *
  */
-function chainPromises(/* array, action */) {
-  throw new Error('Not implemented');
+function chainPromises(array, action) {
+  const skipped = Symbol('skipped');
+  const settled = array.map((promise) => Promise.resolve(promise).catch(() => skipped));
+  const chain = settled.reduce((previous, promise) => previous.then(async (total) => {
+    const value = await promise;
+    if (value === skipped) return total;
+    if (total === skipped) return value;
+    return action(total, value);
+  }), Promise.resolve(skipped));
+  return chain.then((total) => (total === skipped ? undefined : total));
 }
 
 module.exports = {
