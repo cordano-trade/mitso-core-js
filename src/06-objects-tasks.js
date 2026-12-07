@@ -111,35 +111,62 @@ function fromJSON(proto, json) {
  *  For more examples see unit tests.
  */
 
-const cssSelectorBuilder = {
-  element(/* value */) {
-    throw new Error('Not implemented');
-  },
+class CssSelector {
+  constructor(parts = []) {
+    this.parts = parts;
+  }
 
-  id(/* value */) {
-    throw new Error('Not implemented');
-  },
+  addPart(type, value, once = false) {
+    if (once && this.parts.some((part) => part.type === type)) {
+      throw new Error('Element, id and pseudo-element should not occur more then one time inside the selector');
+    }
+    const lastPart = this.parts[this.parts.length - 1];
+    if (lastPart && lastPart.type > type) {
+      throw new Error(
+        'Selector parts should be arranged in the following order: element, id, class, attribute, pseudo-class, pseudo-element',
+      );
+    }
+    return new CssSelector(this.parts.concat({ type, value }));
+  }
 
-  class(/* value */) {
-    throw new Error('Not implemented');
-  },
+  element(value) {
+    return this.addPart(0, value, true);
+  }
 
-  attr(/* value */) {
-    throw new Error('Not implemented');
-  },
+  id(value) {
+    return this.addPart(1, `#${value}`, true);
+  }
 
-  pseudoClass(/* value */) {
-    throw new Error('Not implemented');
-  },
+  class(value) {
+    return this.addPart(2, `.${value}`);
+  }
 
-  pseudoElement(/* value */) {
-    throw new Error('Not implemented');
-  },
+  attr(value) {
+    return this.addPart(3, `[${value}]`);
+  }
 
-  combine(/* selector1, combinator, selector2 */) {
-    throw new Error('Not implemented');
+  pseudoClass(value) {
+    return this.addPart(4, `:${value}`);
+  }
+
+  pseudoElement(value) {
+    return this.addPart(5, `::${value}`, true);
+  }
+
+  stringify() {
+    return this.parts.map((part) => part.value).join('');
+  }
+}
+
+const cssSelectorBuilder = Object.assign(new CssSelector(), {
+  combine(selector1, combinator, selector2) {
+    return {
+      stringify() {
+        return `${selector1.stringify()} ${combinator} ${selector2.stringify()}`;
+      },
+    };
   },
-};
+});
 
 module.exports = {
   Rectangle,
