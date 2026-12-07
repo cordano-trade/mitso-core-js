@@ -372,8 +372,15 @@ function toNaryString(num, n) {
  *   ['/web/assets/style.css', '/.bin/mocha',  '/read.me'] => '/'
  *   ['/web/favicon.ico', '/web-scripts/dump', '/verbalizer/logs'] => '/'
  */
-function getCommonDirectoryPath(/* pathes */) {
-  throw new Error('Not implemented');
+function getCommonDirectoryPath(pathes) {
+  if (pathes.length === 0) return '';
+  const directories = pathes.map((filePath) => filePath.split('/').slice(0, -1));
+  const first = directories[0];
+  const mismatch = first.findIndex((part, index) => (
+    directories.some((parts) => parts[index] !== part)
+  ));
+  const length = mismatch === -1 ? first.length : mismatch;
+  return length === 0 ? '' : `${first.slice(0, length).join('/')}/`;
 }
 
 /**
