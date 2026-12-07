@@ -418,8 +418,16 @@ function toStringList(arr) {
  *      { country: 'Russia',  city: 'Saint Petersburg' }
  *    ]
  */
-function sortCitiesArray(/* arr */) {
-  throw new Error('Not implemented');
+function sortCitiesArray(arr) {
+  const sorted = arr.slice();
+  sorted.sort((first, second) => {
+    const countryOrder = first.country.localeCompare(second.country);
+    if (countryOrder !== 0) {
+      return countryOrder;
+    }
+    return first.city.localeCompare(second.city);
+  });
+  return sorted;
 }
 
 /**
